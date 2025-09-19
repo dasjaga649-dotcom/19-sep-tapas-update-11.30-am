@@ -381,8 +381,7 @@ const ChatApp: React.FC = () => {
         const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
         const getAirportApiUrl = () => {
           const winBase = (window as any).__API_BASE__;
-          const envBase = (process as any)?.env?.REACT_APP_API_BASE;
-          const base = (winBase || envBase || '').toString().trim();
+          const base = (winBase || '').toString().trim();
           if (base) return `${base.replace(/\/$/, '')}/tools/searchAirport`;
           if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return 'http://localhost:8000/tools/searchAirport';
           return '/tools/searchAirport';
