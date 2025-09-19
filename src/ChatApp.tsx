@@ -632,6 +632,271 @@ const ChatApp: React.FC = () => {
 
 
 
+      const createInlineHotelForm = () => {
+        if (!chatMessages) return;
+        const existing = chatMessages.querySelector('.inline-hotel-form-row');
+        if (existing) existing.remove();
+        const uid = String(Date.now());
+        const row = document.createElement('div');
+        row.className = 'inline-hotel-form-row flex items-start w-full';
+        row.innerHTML = `
+          <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-xl max-w-[90%] w-full border border-gray-200">
+            <h3 class="text-2xl font-bold mb-4 text-center text-gray-800">Find Your Hotel</h3>
+            <form class="hotel-form space-y-6 relative">
+              <div class="relative">
+                <label class="block text-sm font-medium text-gray-700 mb-1">City</label>
+                <input type="text" id="cityName-${uid}" name="cityName" placeholder="City" class="mt-1 block w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" required />
+                <div id="cityName-suggestions-${uid}" class="autocomplete-list hidden"></div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div class="relative">
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Check-in Date</label>
+                  <div id="checkinDate-picker-input-${uid}" class="mt-1 flex items-center justify-between cursor-pointer w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition">
+                    <span id="checkinDate-display-${uid}" class="text-gray-700"></span>
+                    <i class="fas fa-calendar text-gray-400"></i>
+                  </div>
+                  <input type="hidden" id="checkinDate-${uid}" name="checkinDate" />
+                  <div id="checkin-calendar-view-${uid}" class="absolute z-50 mt-2 bg-yellow-400 rounded-2xl p-6 shadow-2xl transition-all duration-300 origin-top w-full hidden">
+                    <div class="flex justify-center mb-2"><div class="h-1 w-10 bg-yellow-600 rounded-full"></div></div>
+                    <div id="checkin-selected-display-${uid}" class="text-lg text-center font-bold text-yellow-900 mb-4"></div>
+                    <div class="flex justify-between items-center text-sm font-medium text-yellow-800 mb-2">
+                      <span class="w-1/3 text-center">Day</span>
+                      <span class="w-1/3 text-center">Month</span>
+                      <span class="w-1/3 text-center">Year</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 h-48 overflow-hidden relative">
+                      <div class="hotel-selection-highlight"></div>
+                      <ul id="checkin-day-list-${uid}" class="calendar-scroller text-center space-y-2 text-yellow-800 text-lg overflow-y-scroll py-24 z-10"></ul>
+                      <ul id="checkin-month-list-${uid}" class="calendar-scroller text-center space-y-2 text-yellow-800 text-lg overflow-y-scroll py-24 z-10"></ul>
+                      <ul id="checkin-year-list-${uid}" class="calendar-scroller text-center space-y-2 text-yellow-800 text-lg overflow-y-scroll py-24 z-10"></ul>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="relative">
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Check-out Date</label>
+                  <div id="checkoutDate-picker-input-${uid}" class="mt-1 flex items-center justify-between cursor-pointer w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition">
+                    <span id="checkoutDate-display-${uid}" class="text-gray-700"></span>
+                    <i class="fas fa-calendar text-gray-400"></i>
+                  </div>
+                  <input type="hidden" id="checkoutDate-${uid}" name="checkoutDate" />
+                  <div id="checkout-calendar-view-${uid}" class="absolute z-50 mt-2 bg-yellow-400 rounded-2xl p-6 shadow-2xl transition-all duration-300 origin-top w-full hidden">
+                    <div class="flex justify-center mb-2"><div class="h-1 w-10 bg-yellow-600 rounded-full"></div></div>
+                    <div id="checkout-selected-display-${uid}" class="text-lg text-center font-bold text-yellow-900 mb-4"></div>
+                    <div class="flex justify-between items-center text-sm font-medium text-yellow-800 mb-2">
+                      <span class="w-1/3 text-center">Day</span>
+                      <span class="w-1/3 text-center">Month</span>
+                      <span class="w-1/3 text-center">Year</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 h-48 overflow-hidden relative">
+                      <div class="hotel-selection-highlight"></div>
+                      <ul id="checkout-day-list-${uid}" class="calendar-scroller text-center space-y-2 text-yellow-800 text-lg overflow-y-scroll py-24 z-10"></ul>
+                      <ul id="checkout-month-list-${uid}" class="calendar-scroller text-center space-y-2 text-yellow-800 text-lg overflow-y-scroll py-24 z-10"></ul>
+                      <ul id="checkout-year-list-${uid}" class="calendar-scroller text-center space-y-2 text-yellow-800 text-lg overflow-y-scroll py-24 z-10"></ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Adults</label>
+                <input type="number" id="adults-${uid}" name="adults" value="1" min="1" class="mt-1 block w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" required />
+              </div>
+
+              <div class="pt-6 flex flex-col sm:flex-row-reverse justify-end items-center gap-4">
+                <button type="submit" id="search-button-${uid}" class="w-full sm:w-auto px-8 py-3 bg-blue-600 text-white font-semibold rounded-xl shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition">Search Hotels</button>
+                <button type="button" id="cancel-button-${uid}" class="w-full sm:w-auto px-8 py-3 text-gray-700 bg-gray-200 font-semibold rounded-xl shadow-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 transition">Cancel</button>
+              </div>
+
+              <div id="message-box-${uid}" class="mt-4 p-4 text-center rounded-xl transition-opacity duration-300 opacity-0 hidden"></div>
+            </form>
+          </div>
+        `;
+        chatMessages.appendChild(row);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        // constants and helpers
+        const HOTELS_API_URL = 'http://localhost:8000/tools/fetchHotels';
+        const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+        const today = new Date();
+        const currentYear = today.getFullYear();
+
+        const qs = (sel: string) => row.querySelector(sel) as HTMLElement | null;
+        const qsi = (sel: string) => row.querySelector(sel) as HTMLInputElement | null;
+
+        const cityNameInput = qsi(`#cityName-${uid}`)!;
+        const cityNameSuggestions = qs(`#cityName-suggestions-${uid}`)!;
+        const cancelButton = qs(`#cancel-button-${uid}`)!;
+        const messageBox = qs(`#message-box-${uid}`)! as HTMLElement;
+        const form = row.querySelector('.hotel-form') as HTMLFormElement | null;
+
+        const setMsg = (msg: string, type: 'success'|'error') => {
+          if (!messageBox) return;
+          messageBox.textContent = msg;
+          messageBox.classList.remove('bg-green-100','text-green-700','bg-red-100','text-red-700','hidden');
+          if (type==='success'){ messageBox.classList.add('bg-green-100','text-green-700'); }
+          else { messageBox.classList.add('bg-red-100','text-red-700'); }
+          messageBox.classList.remove('opacity-0');
+          messageBox.classList.add('opacity-100');
+        };
+
+        // init dates
+        const hiddenCheckin = qsi(`#checkinDate-${uid}`)!;
+        const hiddenCheckout = qsi(`#checkoutDate-${uid}`)!;
+        const displayCheckin = qs(`#checkinDate-display-${uid}`)!;
+        const displayCheckout = qs(`#checkoutDate-display-${uid}`)!;
+        hiddenCheckin.value = '2025-11-01';
+        hiddenCheckout.value = '2025-11-07';
+        if (displayCheckin) displayCheckin.textContent = hiddenCheckin.value;
+        if (displayCheckout) displayCheckout.textContent = hiddenCheckout.value;
+
+        // date lists population
+        const populateLists = (dateString: string, dayList: HTMLElement, monthList: HTMLElement, yearList: HTMLElement) => {
+          const [y, m] = dateString.split('-').map(s=>parseInt(s,10));
+          dayList.innerHTML=''; monthList.innerHTML=''; yearList.innerHTML='';
+          for (let i=0;i<5;i++){ dayList.appendChild(document.createElement('li')); monthList.appendChild(document.createElement('li')); yearList.appendChild(document.createElement('li')); }
+          const numDays = new Date(y, m, 0).getDate();
+          for (let d=1; d<=numDays; d++){ const li=document.createElement('li'); li.textContent=String(d); li.className='py-2 px-1 cursor-pointer'; (li as any).dataset.value=String(d); (li as any).dataset.type='day'; dayList.appendChild(li); }
+          for (let mi=1; mi<=12; mi++){ const li=document.createElement('li'); li.textContent=monthNames[mi-1]; li.className='py-2 px-1 cursor-pointer'; (li as any).dataset.value=String(mi); (li as any).dataset.type='month'; monthList.appendChild(li); }
+          const endYear = currentYear + 10;
+          for (let yy=currentYear; yy<=endYear; yy++){ const li=document.createElement('li'); li.textContent=String(yy); li.className='py-2 px-1 cursor-pointer'; (li as any).dataset.value=String(yy); (li as any).dataset.type='year'; yearList.appendChild(li); }
+          for (let i=0;i<5;i++){ dayList.appendChild(document.createElement('li')); monthList.appendChild(document.createElement('li')); yearList.appendChild(document.createElement('li')); }
+        };
+
+        const scrollToValue = (list: HTMLElement, value: number) => {
+          const item = list.querySelector(`li[data-value="${value}"]`) as HTMLElement | null;
+          if (item){ const offset = item.offsetTop - (list.clientHeight/2) + (item.clientHeight/2); (list as any).scrollTo({ top: offset, behavior: 'smooth' }); }
+        };
+
+        const setupCalendar = (calendarType: 'checkin'|'checkout') => {
+          const hiddenInput = qsi(`#${calendarType}Date-${uid}`)!;
+          const displaySpan = qs(`#${calendarType}Date-display-${uid}`)!;
+          const selectedDisplay = qs(`#${calendarType}-selected-display-${uid}`)!;
+          const calendarView = qs(`#${calendarType}-calendar-view-${uid}`)!;
+          const dayList = qs(`#${calendarType}-day-list-${uid}`)!;
+          const monthList = qs(`#${calendarType}-month-list-${uid}`)!;
+          const yearList = qs(`#${calendarType}-year-list-${uid}`)!;
+          const lists = [dayList, monthList, yearList];
+
+          const highlightCentered = () => {
+            let [year, month, day] = hiddenInput.value.split('-').map(Number);
+            lists.forEach(list => {
+              const listCenterY = (list as HTMLElement).clientHeight / 2;
+              let closest: HTMLElement | null = null; let min = Infinity;
+              (list as HTMLElement).querySelectorAll('li').forEach(li => (li as HTMLElement).classList.remove('hotel-selected-text'));
+              Array.from(list.children).filter((li: any)=>li.dataset && li.dataset.value).forEach((item: any) => {
+                const itemCenter = item.offsetTop + item.clientHeight/2;
+                const dist = Math.abs(itemCenter - (list as HTMLElement).scrollTop - listCenterY);
+                if (dist < min){ min = dist; closest = item; }
+              });
+              if (closest){ (closest as any).classList.add('hotel-selected-text');
+                if (list===dayList) day = Number((closest as any).dataset.value);
+                if (list===monthList) month = Number((closest as any).dataset.value);
+                if (list===yearList) year = Number((closest as any).dataset.value);
+              }
+            });
+            const numDays = new Date(year, month, 0).getDate(); if (day>numDays) day=numDays;
+            const formatted = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+            hiddenInput.value = formatted; (displaySpan as HTMLElement).textContent = formatted;
+            const dObj = new Date(year, month-1, day);
+            (selectedDisplay as HTMLElement).textContent = `${dayNames[dObj.getDay()]}, ${String(day).padStart(2,'0')} ${monthNames[month-1]} ${year}`;
+          };
+
+          lists.forEach(list => {
+            list.addEventListener('click', (e) => {
+              const t = (e.target as HTMLElement).closest('li') as HTMLElement | null;
+              if (t && (t as any).dataset && (t as any).dataset.value){ scrollToValue(list as HTMLElement, parseInt((t as any).dataset.value,10)); highlightCentered(); }
+            });
+            (list as any).addEventListener('scroll', () => { clearTimeout((list as any)._st); (list as any)._st = setTimeout(()=>highlightCentered(),100); });
+          });
+
+          const showCalendar = () => {
+            hideAllCalendars();
+            (calendarView as HTMLElement).classList.remove('hidden');
+            const [yy, mm, dd] = hiddenInput.value.split('-').map(Number);
+            populateLists(hiddenInput.value, dayList as HTMLElement, monthList as HTMLElement, yearList as HTMLElement);
+            setTimeout(()=>{ scrollToValue(dayList as HTMLElement, dd); scrollToValue(monthList as HTMLElement, mm); scrollToValue(yearList as HTMLElement, yy); highlightCentered(); }, 50);
+          };
+          const inputEl = qs(`#${calendarType}Date-picker-input-${uid}`)!;
+          inputEl.addEventListener('click', (e)=>{ e.stopPropagation(); showCalendar(); });
+        };
+
+        const hideAllCalendars = () => {
+          const c1 = qs(`#checkin-calendar-view-${uid}`); const c2 = qs(`#checkout-calendar-view-${uid}`);
+          c1?.classList.add('hidden'); c2?.classList.add('hidden');
+        };
+
+        // city autocomplete
+        const DUMMY_CITIES = [
+          { name: 'Varanasi', city: 'Varanasi', country: 'India' },
+          { name: 'Mumbai', city: 'Mumbai', country: 'India' },
+          { name: 'Delhi', city: 'Delhi', country: 'India' },
+          { name: 'Bangalore', city: 'Bangalore', country: 'India' },
+          { name: 'Jaipur', city: 'Jaipur', country: 'India' },
+          { name: 'Chennai', city: 'Chennai', country: 'India' }
+        ];
+        let autocompleteTimeout: any;
+        const displayCities = (cities: any[]) => {
+          if (!cityNameSuggestions) return;
+          cityNameSuggestions.innerHTML='';
+          if (cities.length>0){
+            cities.forEach((city: any)=>{
+              const item = document.createElement('div'); item.className='autocomplete-item';
+              item.innerHTML = `<div>${city.name}</div><div class="text-sm text-gray-500">${city.city}, ${city.country}</div>`;
+              item.addEventListener('click', ()=>{ if (cityNameInput) cityNameInput.value = city.city; cityNameSuggestions.classList.add('hidden'); });
+              cityNameSuggestions.appendChild(item);
+            });
+            cityNameSuggestions.classList.remove('hidden');
+          } else { cityNameSuggestions.classList.add('hidden'); }
+        };
+        cityNameInput.addEventListener('focus', ()=>{ if (cityNameInput.value.length===0) displayCities(DUMMY_CITIES); });
+        cityNameInput.addEventListener('input', (e: any)=>{ clearTimeout(autocompleteTimeout); autocompleteTimeout = setTimeout(()=>{ const s = e.target.value; const filtered = DUMMY_CITIES.filter(c=> c.name.toLowerCase().includes(s.toLowerCase())); displayCities(filtered); }, 300); });
+
+        document.addEventListener('click', (e)=>{
+          if (!row.contains(e.target as Node)) return;
+          const isCalck = !!(e.target as HTMLElement).closest(`#checkin-calendar-view-${uid}, #checkout-calendar-view-${uid}`);
+          const isInput = !!(e.target as HTMLElement).closest(`#checkinDate-picker-input-${uid}, #checkoutDate-picker-input-${uid}`);
+          if (!isCalck && !isInput) hideAllCalendars();
+          if (!cityNameInput.contains(e.target as Node) && !cityNameSuggestions.contains(e.target as Node)) { cityNameSuggestions.classList.add('hidden'); }
+        });
+
+        setupCalendar('checkin');
+        setupCalendar('checkout');
+
+        if (cancelButton) cancelButton.addEventListener('click', ()=>{ row.remove(); });
+
+        if (form){
+          form.addEventListener('submit', async (e)=>{
+            e.preventDefault();
+            const submitBtn = qs(`#search-button-${uid}`) as HTMLButtonElement | null;
+            if (submitBtn){ submitBtn.textContent = 'Searching...'; submitBtn.disabled = true; submitBtn.classList.add('opacity-50','cursor-not-allowed'); }
+            const payload = {
+              cityName: cityNameInput.value,
+              checkinDate: hiddenCheckin.value,
+              checkoutDate: hiddenCheckout.value,
+              adults: parseInt((qs(`#adults-${uid}`) as HTMLInputElement).value || '1', 10)
+            };
+            createMessageBubble(`Hotel search: ${payload.cityName} (${payload.checkinDate} → ${payload.checkoutDate}) - ${payload.adults} adult(s)`, true);
+            const loader = createLoadingIndicator();
+            try {
+              const resp = await fetch(HOTELS_API_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+              if (!resp.ok) throw new Error(`Server error: ${resp.status}`);
+              const json = await resp.json();
+              loader.remove(); row.remove();
+              const codeBlock = '```json\n' + JSON.stringify(json, null, 2) + '\n```';
+              createMessageBubble(codeBlock, false);
+            } catch (err){
+              console.error('Hotel fetch failed', err);
+              loader.remove(); setMsg('Failed to connect to the hotel search service.', 'error');
+            } finally {
+              if (submitBtn){ submitBtn.textContent='Search Hotels'; submitBtn.disabled=false; submitBtn.classList.remove('opacity-50','cursor-not-allowed'); }
+            }
+          });
+        }
+      };
+
       const attachQuickReplyListeners = () => {
         const buttons = document.querySelectorAll('.quick-reply-button');
         buttons.forEach(btn => {
@@ -640,6 +905,7 @@ const ChatApp: React.FC = () => {
           const handler = () => {
             const label = (b.dataset.label || b.textContent || '').trim();
             if (label.toLowerCase().startsWith('find a flight')) { createInlineFlightForm(); return; }
+            if (label.toLowerCase().startsWith('search for hotels')) { createInlineHotelForm(); return; }
             if (userPromptInput) { userPromptInput.value = label; userPromptInput.focus(); }
           };
           btn.addEventListener('click', handler);
