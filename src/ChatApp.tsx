@@ -383,8 +383,7 @@ const ChatApp: React.FC = () => {
           const winBase = (window as any).__API_BASE__;
           const base = (winBase || '').toString().trim();
           if (base) return `${base.replace(/\/$/, '')}/tools/searchAirport`;
-          if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return 'http://localhost:8000/tools/searchAirport';
-          return '/tools/searchAirport';
+          return 'http://localhost:8000/tools/searchAirport';
         };
         const AIRPORT_API_URL = getAirportApiUrl();
         const FLIGHTS_API_URL = 'http://localhost:8000/tools/fetchFlights';
