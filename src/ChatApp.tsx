@@ -583,12 +583,17 @@ const ChatApp: React.FC = () => {
             if (response.status === 204) { suggestionsEl.classList.add('hidden'); return; }
             if (!response.ok) throw new Error(`API error ${response.status}`);
             const text = await response.text();
-            const airports = text ? JSON.parse(text) : [];
+            const data = text ? JSON.parse(text) : null as any;
+            const airports = (data && Array.isArray(data.results)) ? data.results : (Array.isArray(data) ? data : []);
             suggestionsEl.innerHTML='';
             if (airports && airports.length > 0) {
-              airports.forEach((airport: any) => {
-                const item = document.createElement('div'); item.className='autocomplete-item'; item.innerHTML = `<div>${airport.name}</div><div class="text-sm text-gray-500">${airport.city}, ${airport.country}</div>`;
-                item.addEventListener('click', () => { inputEl.value = `${airport.name} (${airport.iata})`; suggestionsEl.classList.add('hidden'); });
+              airports.forEach((ap: any) => {
+                const label = `${ap.airport_name || ap.name || ''} (${ap.iata || ''})`;
+                const sub = [ap.city, ap.country].filter(Boolean).join(', ');
+                const item = document.createElement('div');
+                item.className='autocomplete-item';
+                item.innerHTML = `<div>${label}</div><div class="text-sm text-gray-500">${sub}</div>`;
+                item.addEventListener('click', () => { inputEl.value = label; suggestionsEl.classList.add('hidden'); });
                 suggestionsEl.appendChild(item);
               });
               suggestionsEl.classList.remove('hidden');
