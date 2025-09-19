@@ -112,6 +112,9 @@ p { margin-bottom: 0.5rem; }
 
 @media (max-width: 767px) { #intro-section { display: none; } #chat-container { width: 100%; height: 100vh; border: none; box-shadow: none; border-radius: 0; max-width: none; } }
 #chat-messages { overflow-x: hidden; }
+.inline-hotel-form-row { box-sizing: border-box; width: 100%; padding: 0 8px; }
+.hotel-selection-highlight { position: absolute; top: 50%; transform: translateY(-50%); height: 40px; width: 100%; background-color: #fcd34d; border-radius: 9999px; pointer-events: none; z-index: 0; }
+.hotel-selected-text { color: #713f12; font-weight: 700; }
 .inline-flight-form-row { box-sizing: border-box; width: 100%; padding: 0 8px; }
 .flight-form-card { max-width: 640px; margin: 0 auto; padding: 1rem; }
 #intro-section { padding: 2.5rem; margin-right: 1rem; }
