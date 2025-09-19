@@ -379,7 +379,15 @@ const ChatApp: React.FC = () => {
 
         // Helpers and constants
         const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-        const AIRPORT_API_URL = 'http://localhost:8000/tools/searchAirport';
+        const getAirportApiUrl = () => {
+          const winBase = (window as any).__API_BASE__;
+          const envBase = (process as any)?.env?.REACT_APP_API_BASE;
+          const base = (winBase || envBase || '').toString().trim();
+          if (base) return `${base.replace(/\/$/, '')}/tools/searchAirport`;
+          if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return 'http://localhost:8000/tools/searchAirport';
+          return '/tools/searchAirport';
+        };
+        const AIRPORT_API_URL = getAirportApiUrl();
         const FLIGHTS_API_URL = 'http://localhost:8000/tools/fetchFlights';
 
         const qs = (sel: string) => row.querySelector(sel) as HTMLElement | null;
@@ -573,9 +581,11 @@ const ChatApp: React.FC = () => {
           if (searchString.length < 2) { suggestionsEl.innerHTML=''; suggestionsEl.classList.add('hidden'); return; }
           if (inputEl === sourceInput) { sourcePopular.classList.add('hidden'); } else { destinationPopular.classList.add('hidden'); }
           try {
-            const response = await fetch(AIRPORT_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ searchString }) });
+            const response = await fetch(AIRPORT_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ searchString }) });
+            if (response.status === 204) { suggestionsEl.classList.add('hidden'); return; }
             if (!response.ok) throw new Error(`API error ${response.status}`);
-            const airports = await response.json();
+            const text = await response.text();
+            const airports = text ? JSON.parse(text) : [];
             suggestionsEl.innerHTML='';
             if (airports && airports.length > 0) {
               airports.forEach((airport: any) => {
